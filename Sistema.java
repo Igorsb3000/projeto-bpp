@@ -1,88 +1,117 @@
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.util.Objects;
 
-class D {
-    String t;
-    String c;
+class Noticia {
+    String texto;
+    String classificacao;
 }
 
 public class Sistema {
 
-    static ArrayList<D> data = new ArrayList<>();
+    static ArrayList<Noticia> listaNoticias = new ArrayList<>();
 
-    // função que faz tudo
-    public static void f(String a, String b) {
-        // adiciona coisa
-        if (a != null && !a.equals("")) {
-            D d = new D();
-            d.t = a;
-
-            if (b == null || b.equals("")) {
-                d.c = "duvidosa";
-            } else {
-                d.c = b;
-            }
-
-            data.add(d);
-        } else {
-            System.out.println("erro");
+    // antiga funcao: f()
+    public static void criarNoticia(String texto, String classificacao) {
+        Noticia noticia = montarNoticia(texto, classificacao);
+        if (Objects.nonNull(noticia)) {
+            salvarNoticia(noticia);
         }
     }
 
-    public static void func2() {
-        // lista tudo
-        for (int i = 0; i < data.size(); i++) {
-            System.out.println("Texto: " + data.get(i).t);
-            System.out.println("Classificacao: " + data.get(i).c);
+    public static Noticia montarNoticia(String texto, String classificacao) {
+        if (Objects.nonNull(texto) && !texto.equals("")) {
+            Noticia noticia = new Noticia();
+            noticia.texto = texto;
+            noticia.classificacao = classificacao;
+
+            if (Objects.isNull(classificacao) || classificacao.equals("")) {
+                noticia.classificacao = "duvidosa";
+            } else {
+                noticia.classificacao = classificacao;
+            }
+            return noticia;
+        } else {
+            System.out.println("erro");
+            return null;
+        }
+    }
+
+    public static void salvarNoticia(Noticia noticia) {
+        if (Objects.nonNull(listaNoticias)) {
+            listaNoticias.add(noticia);
+        }
+    }
+
+    public static void listaTodasNoticias() {
+        for (int i = 0; i < listaNoticias.size(); i++) {
+            System.out.println("Texto: " + listaNoticias.get(i).texto);
+            System.out.println("Classificacao: " + listaNoticias.get(i).classificacao);
             System.out.println("-------------------");
         }
     }
 
-    public static String analisar(String txt) {
-        int score = 0;
+    public static String classificarTextoDaNoticiaAutomatico(String texto) {
+        int pontuacao = calcularPontuacaoDaNoticia(texto);
+        return classificarNoticiaPelaPontuacao(pontuacao);
+    }
 
-        if (!txt.contains("FONTE")) {
-            score = score + 1;
-        }
-        if (txt.contains("!!!")) {
-            score = score + 1;
-        }
-        if (txt.contains("URGENTE")) {
-            score = score + 1;
-        }
-        if (txt.length() < 10) {
-            score = score + 1;
-        }
-
-        if (score == 0) {
+    public static String classificarNoticiaPelaPontuacao(int pontuacao) {
+        if (pontuacao == 0) {
             return "confiavel";
-        } else if (score == 1) {
+        } else if (pontuacao == 1) {
             return "duvidosa";
-        } else {
+        } else if (pontuacao == 2) {
             return "falsa";
-        }
-    }
-
-    public static void addManual(Scanner sc) {
-        System.out.print("Digite o texto: ");
-        String t = sc.nextLine();
-
-        System.out.print("Digite classificacao: ");
-        String c = sc.nextLine();
-
-        if (c.equals("")) {
-            f(t, null);
         } else {
-            f(t, c);
+            return "muito falsa";
         }
     }
 
-    public static void addAuto(Scanner sc) {
-        System.out.print("Digite o texto: ");
-        String t = sc.nextLine();
+    public static int calcularPontuacaoDaNoticia(String texto) {
+        int pontuacao = 0;
 
-        String c = analisar(t);
-        f(t, c);
+        if (!texto.contains("FONTE")) {
+            pontuacao = pontuacao + 1;
+        }
+        if (texto.contains("!!!")) {
+            pontuacao = pontuacao + 1;
+        }
+        if (texto.contains("URGENTE")) {
+            pontuacao = pontuacao + 1;
+        }
+        if (texto.length() < 10) {
+            pontuacao = pontuacao + 1;
+        }
+
+        return pontuacao;
+    }
+
+    public static void adicionarNoticiaComClassificacaoManual(Scanner sc) {
+        String texto = capturarTextoNoticia(sc);
+        String classificacao = capturarClassificacao(sc);
+
+        if (classificacao.equals("")) {
+            criarNoticia(texto, null);
+        } else {
+            criarNoticia(texto, classificacao);
+        }
+    }
+    public static String capturarTextoNoticia(Scanner sc) {
+        System.out.print("Digite o texto: ");
+        return sc.nextLine();
+    }
+
+    public static String capturarClassificacao(Scanner sc) {
+        System.out.print("Digite classificacao: ");
+        return sc.nextLine();
+    }
+
+    public static void adicionarNoticiaComClassificacaoAutomatica(Scanner sc) {
+        String texto = capturarTextoNoticia(sc);
+
+        String classificacao = classificarTextoDaNoticiaAutomatico(texto);
+        criarNoticia(texto, classificacao);
     }
 
     public static void menu() {
@@ -97,11 +126,11 @@ public class Sistema {
             String op = sc.nextLine();
 
             if (op.equals("1")) {
-                addManual(sc);
+                adicionarNoticiaComClassificacaoManual(sc);
             } else if (op.equals("2")) {
-                addAuto(sc);
+                adicionarNoticiaComClassificacaoAutomatica(sc);
             } else if (op.equals("3")) {
-                func2();
+                listaTodasNoticias();
             } else if (op.equals("4")) {
                 break;
             } else {
