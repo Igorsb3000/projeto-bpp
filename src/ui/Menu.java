@@ -101,8 +101,7 @@ public class Menu {
             System.out.println("Digite a classificação (confiavel/duvidosa/falsa): ");
             String classificacao = this.scanner.nextLine();
 
-            noticiaService.cadastrarNoticia(texto, classificacao);
-
+            noticiaService.cadastrarNoticia(texto.trim(), classificacao.toLowerCase());
         } catch (IllegalArgumentException e) {
             System.out.println("Erro ao cadastrar notícia: " + e.getMessage());
         }
@@ -120,7 +119,7 @@ public class Menu {
             String texto = this.scanner.nextLine();
 
             String classificacao = AnalisadorService.classificarNoticia(texto);
-            noticiaService.cadastrarNoticia(texto, classificacao);
+            noticiaService.cadastrarNoticia(texto.trim(), classificacao.trim().toLowerCase());
         } catch (IllegalArgumentException e) {
             System.out.println("Erro ao cadastrar notícia: " + e.getMessage());
         }

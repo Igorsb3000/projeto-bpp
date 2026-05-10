@@ -42,7 +42,7 @@ public class NoticiaService {
         } else {
             validarClassificacao(classificacao);
         }
-        Noticia noticia = new Noticia(texto.trim(), classificacao);
+        Noticia noticia = new Noticia(texto, classificacao);
         if (salvarNoticia(noticia)) {
             System.out.println("Notícia cadastrada com sucesso!");
         }
