@@ -1,0 +1,12 @@
+# Arquivos de configuração do IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Pasta de saída de compilação
+out/
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
